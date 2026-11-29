@@ -11,23 +11,27 @@ ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(ENV_PATH)
 
 # Check that all required database settings exist
-required_variables = [
-    "DB_USER",
-    "DB_PASSWORD",
-    "DB_HOST",
-    "DB_PORT",
-    "DB_NAME",
-]
 
-missing_variables = [
-    variable for variable in required_variables
-    if not os.getenv(variable)
-]
+# Validate database settings only when DATABASE_URL is absent.
+if not os.getenv("DATABASE_URL"):
+    required_variables = [
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_NAME",
+    ]
 
-if missing_variables:
-    raise RuntimeError(
-        f"Missing database environment variables: {missing_variables}"
-    )
+    missing_variables = [
+        variable for variable in required_variables
+        if not os.getenv(variable)
+    ]
+
+    if missing_variables:
+        raise RuntimeError(
+            f"Missing database environment variables: {missing_variables}"
+        )
+
 
 # Build the PostgreSQL connection URL safely
 # Use hosted DATABASE_URL when deployed.
