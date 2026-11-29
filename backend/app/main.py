@@ -19,7 +19,6 @@ from app.database import Base, engine
 from app import models
 
 
-
 # Create database tables, including the Video table
 Base.metadata.create_all(bind=engine)
 
@@ -30,17 +29,26 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+# Session configuration
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("OAUTH_STATE_SECRET"),
     same_site="lax",
-    https_only=False,  # Local development only; enable HTTPS in production.
+    https_only=os.getenv(
+        "SESSION_HTTPS_ONLY", "false"
+    ).lower() == "true",
 )
+
 
 # Allow React frontend to communicate with FastAPI
 origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
 ]
 
 app.add_middleware(
@@ -50,6 +58,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 # Register API routers
 app.include_router(projects.router)
